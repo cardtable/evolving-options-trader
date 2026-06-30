@@ -1,0 +1,85 @@
+symbol: SPY
+underlying_aliases:
+  futures: ES=F
+
+dte:
+  min: 7
+  max: 45
+  target: 30
+  manage_at: 21
+
+label_thresholds:
+  forward_days: 10
+  trend_pct: 0.02
+  iv_crush_pct: -0.10
+  iv_crush_max_return: 0.01
+  vol_spike_sigma_mult: 1.5
+  range_spike_atr_mult: 2.5
+
+indices:
+  meii_decay_days: 3.0
+  iv_rank_window: 252
+  momentum_days: 5
+
+gates:
+  min_confidence: 0.40
+  macro_block_threshold: 0.85
+  liquidity_threshold: 0.80
+  min_iv_rank_for_short_premium: 0.35
+
+position:
+  short_delta: 0.20
+  otm_pct: 0.05  # legacy fallback only
+
+simulation:
+  commission_per_contract: 0.65
+  slippage_per_leg: 0.05
+  slippage_pct: 0.03
+  contract_multiplier: 100
+  default_profit_target: 0.50
+  default_stop_mult: 2.0
+  gap_slippage_pct: 0.005
+  entry_dte: 30
+  manage_at_dte: 21
+  max_hold_days: 35
+  min_credit_per_contract_dollars: 2.0
+  vol_floor: 0.15
+
+backtest:
+  walk_forward_retrain_days: 25
+
+evolution:
+  generations: 2
+  population_size: 16
+  elite: 3
+  n_days: 756
+  symbols: NVDA,SPXW
+  fitness_mode: multi_window
+  constraints:
+    window_min_trades:
+      last_2y: 24
+      last_100d: 8
+      y3_to_y2: 12
+    min_total_trades: 36
+    sample_shrink_k: 10
+    require_all_windows: true
+  activity:
+    min_exposure_rate: 0.50
+    max_exposure_rate: 0.85
+    mode: soft_ramp
+    enforce_in_windows: [last_100d, last_2y]
+
+training:
+  train_frac: 0.60
+  val_frac: 0.20
+  test_frac: 0.20
+  min_macro_f1: 0.25
+  utility_lambda_std: 0.5
+  utility_mu_max_dd: 0.3
+  random_state: 42
+
+paths:
+  model_dir: data/models
+  calendar_file: data/economic_calendar.csv
+  reports_dir: data/reports
+  evolution_dir: data/evolution
